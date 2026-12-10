@@ -1,0 +1,53 @@
+CLAUDE ET CHATGPT (SITES WEB DANS CHROME) : INVERSER ENTREE ET MAJ+ENTREE
+==========================================================================
+
+Une fois en place, dans la zone de saisie de claude.ai et chatgpt.com :
+  - Entree        = saut de ligne
+  - Maj + Entree  = envoyer le message
+Les autres sites ne sont pas touches.
+
+Contenu de la cle :
+  - Entree Claude ChatGPT.user.js  (le script)
+  - Ce fichier
+
+Pas besoin d'AutoHotkey : tout se passe dans Chrome, avec l'extension
+gratuite Tampermonkey.
+Remarque : sur un PC d'entreprise, l'ajout d'extensions peut etre bloque.
+
+
+1. INSTALLER TAMPERMONKEY
+   - Dans Chrome, ouvrez le Chrome Web Store et cherchez "Tampermonkey"
+     (editeur : Jan Biniok), puis "Ajouter a Chrome".
+
+2. AUTORISER LES SCRIPTS (obligatoire)
+   - Clic droit sur l'icone Tampermonkey (piece de puzzle en haut a droite
+     si elle n'est pas epinglee) > "Gerer l'extension".
+   - Activez l'interrupteur "Autoriser les scripts utilisateur"
+     ("Allow User Scripts").
+   - Sur une ancienne version de Chrome (avant la 138), cet interrupteur
+     n'existe pas : activez a la place le "Mode developpeur" en haut a droite
+     de la page chrome://extensions.
+
+3. AJOUTER LE SCRIPT
+   - Ouvrez "Entree Claude ChatGPT.user.js" depuis la cle avec le Bloc-notes
+     (clic droit > Ouvrir avec > Bloc-notes), puis Ctrl+A et Ctrl+C.
+   - Cliquez sur l'icone Tampermonkey > "Creer un nouveau script".
+   - Effacez tout le contenu (Ctrl+A puis Suppr), collez (Ctrl+V),
+     puis enregistrez (Ctrl+S).
+
+4. TESTER
+   - Rechargez les onglets claude.ai / chatgpt.com deja ouverts (F5).
+   - Tapez du texte, Entree : un saut de ligne doit apparaitre.
+   - Maj + Entree : le message doit partir.
+
+
+DESACTIVER
+  - Icone Tampermonkey > Tableau de bord > interrupteur a cote du script
+    (ou la corbeille pour le supprimer).
+
+
+SI CA NE MARCHE PAS
+  - Verifiez l'etape 2 (interrupteur "Autoriser les scripts utilisateur").
+  - Rechargez la page (F5).
+  - Le script est actif si l'icone Tampermonkey affiche un "1" rouge sur
+    claude.ai ou chatgpt.com.

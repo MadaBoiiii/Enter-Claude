@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enter</title>
+<meta name="claude:search" content="Petite page de chat avec un agent sympathique nommé Enter (nom personnalisable), propulsé par Claude. Son logo est une page de livre avec des bulles de dialogue dessinées à la main. On écrit son message dans une grande zone de saisie. Un panneau Réglages permet de choisir le rôle de la touche Entrée, la couleur, la taille du texte une image de fond d'écran importée, dont le thème clair ou sombre et la couleur sont déduits automatiquement et la personnalité de l'agent, avec des préréglages ou un prompt libre. Au premier lancement, un écran de bienvenue demande la langue. Interface en français, anglais, espagnol ou allemand. Un petit bonhomme animé, dessiné à la main, se promène dans la conversation, suit la souris et escalade les bulles. Un bouton Exporter enregistre la discussion en fichier Markdown. Un panneau À propos explique ce que c'est et ce que ça fait. Interface chaleureuse avec une mascotte ronde et des bulles de conversation. Ressemble à une messagerie ou à un assistant de chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, complice, simple.
+   IDEA: un carnet de correspondance avec un petit compagnon.
+   PICTURE: la conversation elle-même, avec le logo page de livre en tête.
+   COLOUR and TYPE: abricot dominant, crème, encre prune ; Nunito arrondie.
+   LAYOUT: une colonne de chat centrée, zone de saisie collée en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#fff6ec,#1d1620);--card:light-dark(#ffffff,#2a2030);--ink:light-dark(#2e1a33,#f6e9f5);--soft:light-dark(#7a6280,#bba6c0);--accent:#ff8a3d;--me:color-mix(in srgb,var(--accent) 32%,var(--bg));--line:light-dark(#f0dccb,#3d3044)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs,16px)/1.55 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px);border-bottom:2px solid var(--line);background:var(--card)}
+header svg{width:52px;height:52px;flex:none}
+header h1{font-size:24px;line-height:1.05;margin:0;font-weight:800}
+header p{margin:0;color:var(--soft);font-size:14px}
+.hd{flex:1}
+.tool{background:none;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+.tool:hover{border-color:var(--accent)}
+#install{display:none}
+@media(max-width:600px){header{flex-wrap:wrap;gap:10px}.hd{flex:1 1 calc(100% - 70px)}.tool{flex:1 1 auto;padding:8px 10px;white-space:nowrap}}
+.corps{fill:var(--accent)}
+#reglages,.modale{position:fixed;inset:0;background:rgba(20,10,25,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#reglages.ouvert,.modale.ouvert{display:flex}
+.texte h3{font-size:17px;margin:16px 0 6px}.texte p,.texte ul{margin:0 0 10px;font-size:15px}.texte ul{padding-left:20px}.texte li{margin-bottom:4px}.texte .fermer{margin-top:8px}
+.accueil .choix{margin:14px 0 18px}.accueil h2{font-size:28px}
+.panneau{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;width:min(420px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.panneau h2{margin:0 0 14px;font-size:22px}
+.panneau fieldset{border:0;margin:0 0 16px;padding:0}
+.panneau legend{font-weight:800;margin-bottom:8px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.choix input{accent-color:var(--accent)}
+.choix label:has(input:checked){border-color:var(--accent)}
+.pastille{width:18px;height:18px;border-radius:50%;display:inline-block}
+.fichier{position:absolute;width:1px;height:1px;opacity:0}
+.btn2{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;background:none;color:var(--ink)}
+.btn2:hover,.fichier:focus-visible+.btn2{border-color:var(--accent)}
+.apercu{width:100%;height:90px;border-radius:12px;border:2px solid var(--line);background:var(--fond,none) center/cover,var(--bg);margin-bottom:8px;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.voile{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}
+.voile input{flex:1;accent-color:var(--accent);min-height:44px}
+#fondMsg{font-size:13px;color:var(--soft);margin:6px 0 0}
+.sous{display:block;font-size:13px;color:var(--soft);margin:10px 0 6px}
+.prompt{width:100%;min-height:96px;max-height:none;font-size:15px}
+.champ{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.logo{transform:rotate(-4deg)}
+.fermer{width:100%;background:var(--accent);color:#2e1a33;border:0;border-radius:14px;min-height:48px;font-weight:800}
+</style>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true" class="logo">
+    <path d="M12.5 7.5c11-1 23-2 34.5-2.3 2.6 0 3.4 1 3.6 3.6l2.6 45.8c.1 2.4-.8 3.4-3.2 3.5-11.5.6-23 1.3-34.6 1.9-2.4.1-3.3-.8-3.4-3.2L9.6 11c-.1-2.3.6-3.3 2.9-3.5z" fill="#fffaf0" stroke="#2e1a33" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M45.5 5.6l.6 6.5 6.1-.6" fill="none" stroke="#2e1a33" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+    <path class="corps" d="M16.6 15.2c-.4-4.2 4.8-5.6 12.2-5.8 7.6-.3 11.6 1.2 11.9 5.1.3 4.2-4.1 6.1-11 6.4l-5.4 4.6.9-4.7c-5.1-.4-8.3-2-8.6-5.6z" stroke="#2e1a33" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M21.6 15.1c2-.9 4.1.8 6.2-.2s4.3.7 6.6-.3" fill="none" stroke="#2e1a33" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M23.4 32.6c.2-4.1 5.8-5.3 12.6-5.2 7 .1 11.4 1.9 11.2 5.8-.2 3.9-4.3 5.5-10.1 5.6l4.6 5.3-7.9-5.1c-6.4-.4-10.6-2.2-10.4-6.4z" fill="#fff" stroke="#2e1a33" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M28.3 32.8c2.3-1.1 4.4.7 6.6-.3 2.1-.9 4.3.8 6.8-.4" fill="none" stroke="#2e1a33" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M15.8 49.2c4.6-.6 9.7.3 14.2-.4M16.1 53.4c3.2-.4 6.6.2 9.8-.3" fill="none" stroke="#7a6280" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <div class="hd"><h1 id="nomAff">Enter</h1><p data-i="powered">Propulsé par Claude</p></div>
+  <button class="tool" id="install" data-i="btnInstall">Installer l'app</button>
+  <button class="tool" id="ouvrirApropos" data-i="btnAbout">À propos</button>
+  <button class="tool" id="ouvrirReglages" data-i="btnSettings">Réglages</button>
+  <button class="tool" id="exporter" data-i="btnExport">Exporter</button>
+  <button class="tool" id="reset" data-i="btnNew">Nouvelle discussion</button>
+</header>
+
+<style>
+main{flex:1;overflow-y:auto;padding:20px max(4vw,16px);background-image:linear-gradient(color-mix(in srgb,var(--bg) var(--voile,40%),transparent),color-mix(in srgb,var(--bg) var(--voile,40%),transparent)),var(--fond,none);background-size:cover;background-position:center}
+.col{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{padding:12px 16px;border-radius:18px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .25s ease-out}
+.msg.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px;white-space:normal}
+.msg.bot p{margin:0 0 .6em}.msg.bot p:last-child{margin:0}
+.msg.err{border-color:#e0465a;color:#e0465a}
+.msg pre{background:light-dark(#2e1a33,#120d14);color:#f6e9f5;padding:12px;border-radius:10px;overflow-x:auto;font-size:14px;white-space:pre}
+.msg code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.msg :not(pre)>code{background:var(--line);padding:1px 5px;border-radius:5px}
+.empty{text-align:center;color:var(--soft);margin:auto;padding:40px 10px}
+.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+</style>
+<div id="reglages" role="dialog" aria-modal="true" aria-labelledby="titreReglages">
+  <form class="panneau" id="formReglages">
+    <h2 id="titreReglages" data-i="btnSettings">Réglages</h2>
+    <fieldset><legend data-i="lgLang">Langue</legend><div class="choix">
+      <label><input type="radio" name="langue" value="auto"> <span data-i="langAuto">Automatique</span></label>
+      <label><input type="radio" name="langue" value="fr"> Français</label>
+      <label><input type="radio" name="langue" value="en"> English</label>
+      <label><input type="radio" name="langue" value="es"> Español</label>
+      <label><input type="radio" name="langue" value="de"> Deutsch</label>
+    </div></fieldset>
+    <fieldset><legend data-i="lgKey">Touche Entrée</legend><div class="choix">
+      <label><input type="radio" name="touche" value="inverse"> <span data-i="keyNl">Entrée = saut de ligne</span></label>
+      <label><input type="radio" name="touche" value="classique"> <span data-i="keySend">Entrée = envoyer</span></label>
+    </div></fieldset>
+    <fieldset><legend data-i="lgBuddy">Petit compagnon</legend><div class="choix">
+      <label><input type="radio" name="bonhomme" value="on"> <span data-i="buddyOn">Activé</span></label>
+      <label><input type="radio" name="bonhomme" value="off"> <span data-i="buddyOff">Désactivé</span></label>
+    </div></fieldset>
+    <fieldset><legend data-i="lgColor">Couleur</legend><div class="choix">
+      <label><input type="radio" name="couleur" value="auto"><span class="pastille" style="background:conic-gradient(#ff8a3d,#3ccf91,#9b7bff,#ff5f7a,#ff8a3d)"></span><span data-i="cAuto">D'après l'image</span></label>
+      <label><input type="radio" name="couleur" value="#ff8a3d"><span class="pastille" style="background:#ff8a3d"></span><span data-i="cAbricot">Abricot</span></label>
+      <label><input type="radio" name="couleur" value="#3ccf91"><span class="pastille" style="background:#3ccf91"></span><span data-i="cMenthe">Menthe</span></label>
+      <label><input type="radio" name="couleur" value="#9b7bff"><span class="pastille" style="background:#9b7bff"></span><span data-i="cLavande">Lavande</span></label>
+      <label><input type="radio" name="couleur" value="#ff5f7a"><span class="pastille" style="background:#ff5f7a"></span><span data-i="cCerise">Cerise</span></label>
+    </div></fieldset>
+    <fieldset><legend data-i="lgSize">Taille du texte</legend><div class="choix">
+      <label><input type="radio" name="taille" value="15px"> <span data-i="sS">Petite</span></label>
+      <label><input type="radio" name="taille" value="16px"> <span data-i="sM">Normale</span></label>
+      <label><input type="radio" name="taille" value="18px"> <span data-i="sL">Grande</span></label>
+    </div></fieldset>
+    <fieldset><legend data-i="lgId">Identité</legend>
+      <label for="nomIn" class="sous" data-i="lName">Nom</label>
+      <input id="nomIn" class="champ" maxlength="30" placeholder="Enter">
+    </fieldset>
+    <fieldset><legend data-i="lgPerso">Personnalité</legend>
+      <div class="choix" id="persos"></div>
+      <label for="persoTexte" class="sous" data-i="lPrompt">Le prompt de personnalité (modifiable) :</label>
+      <textarea id="persoTexte" class="prompt" rows="4" placeholder="Décris comment ton agent doit parler…"></textarea>
+      <p class="sous" data-i="persoNote">Il s'applique au prochain message. Bouton « Nouvelle discussion » pour repartir de zéro.</p>
+    </fieldset>
+    <fieldset><legend data-i="lgBg">Fond d'écran</legend>
+      <div class="apercu" id="apercu">Aucune image</div>
+      <div class="choix">
+        <input type="file" id="fichierFond" class="fichier" accept="image/*">
+        <label for="fichierFond" class="btn2" data-i="chooseImg">Choisir une image…</label>
+        <button type="button" class="btn2" id="retirerFond" data-i="remove">Retirer</button>
+      </div>
+      <label class="voile"><span data-i="dim">Atténuation</span> <input type="range" id="voile" name="voile" min="0" max="90" step="5"></label>
+      <p id="fondMsg"></p>
+    </fieldset>
+    <button type="submit" class="fermer" data-i="close">Fermer</button>
+  </form>
+</div>
+
+<div id="apropos" class="modale" role="dialog" aria-modal="true" aria-labelledby="titreApropos">
+  <div class="panneau texte">
+    <h2 id="titreApropos" tabindex="-1" data-i="aboutTitle">À propos</h2>
+    <div data-i="aboutBody"></div>
+    <button type="button" class="fermer" id="fermerApropos" data-i="close">Fermer</button>
+  </div>
+</div>
+
+<div id="bienvenue" class="modale" role="dialog" aria-modal="true" aria-labelledby="titreBienvenue">
+  <div class="panneau texte accueil">
+    <h2 id="titreBienvenue" data-i="wTitle">Bienvenue !</h2>
+    <p data-i="wText"></p>
+    <div class="choix" id="languesAcc">
+      <label><input type="radio" name="langueAcc" value="fr"> Français</label>
+      <label><input type="radio" name="langueAcc" value="en"> English</label>
+      <label><input type="radio" name="langueAcc" value="es"> Español</label>
+      <label><input type="radio" name="langueAcc" value="de"> Deutsch</label>
+    </div>
+    <button type="button" class="fermer" id="goBienvenue" data-i="wGo">C'est parti</button>
+  </div>
+</div>
+
+<style>
+#calqueB{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+[data-bonhomme=off] #calqueB{display:none}
+#bonhomme{position:absolute;left:0;top:0;width:36px;height:48px;pointer-events:auto;cursor:pointer;will-change:transform}
+#bonhomme svg{width:100%;height:100%;overflow:visible;transition:transform .15s}
+#bonhomme.gauche svg{transform:scaleX(-1)}
+#bonhomme .j1,#bonhomme .j2{transform-origin:15px 27px}
+#bonhomme .b1,#bonhomme .b2{transform-origin:15px 19px}
+#bonhomme .yeux{transform-origin:15px 9.5px;animation:cligne 4s infinite}
+#bonhomme.marche .j1,#bonhomme.marche .b2{animation:pas .32s infinite alternate ease-in-out}
+#bonhomme.marche .j2,#bonhomme.marche .b1{animation:pas .32s infinite alternate-reverse ease-in-out}
+#bonhomme.marche .corpsB{animation:bob .16s infinite alternate}
+#bonhomme.grimpe .b1{animation:grimpeA .3s infinite alternate}
+#bonhomme.grimpe .b2{animation:grimpeA .3s infinite alternate-reverse}
+#bonhomme.grimpe .j1{animation:pas .3s infinite alternate}
+#bonhomme.grimpe .j2{animation:pas .3s infinite alternate-reverse}
+#bonhomme.chute .b1{transform:rotate(140deg)}#bonhomme.chute .b2{transform:rotate(-140deg)}
+#bonhomme.chute .j1{transform:rotate(15deg)}#bonhomme.chute .j2{transform:rotate(-15deg)}
+@keyframes pas{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes grimpeA{from{transform:rotate(-150deg)}to{transform:rotate(-100deg)}}
+@keyframes bob{to{transform:translateY(-1.2px)}}
+@keyframes cligne{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+</style>
+<div id="calqueB" aria-hidden="true"><div id="bonhomme" title="">
+  <svg viewBox="0 0 30 40">
+    <g class="corpsB" fill="none" stroke="#2e1a33" stroke-linecap="round" stroke-linejoin="round">
+      <path class="j1" d="M13.5 27.5c-.4 3-1 6-1.8 9.2l-2 .2" stroke-width="2.4"/>
+      <path class="j2" d="M16.5 27.5c.5 3 1 6 1.7 9.2l2.1.1" stroke-width="2.4"/>
+      <path class="b1" d="M12 19.5c-1.6 1.8-3.2 3.8-4.6 5.9" stroke-width="2.2"/>
+      <path class="b2" d="M18 19.5c1.7 1.8 3.2 3.8 4.6 5.9" stroke-width="2.2"/>
+      <path d="M10.6 17.4c3-1.3 6-1.4 8.9-.1l-.8 10.8c-2.4.9-4.8.9-7.3 0z" fill="#fffaf0" stroke-width="2"/>
+      <path class="echarpe" d="M10.8 18c2.9 1.6 5.8 1.7 8.6.1m-1.7.9l3.6 3.4" stroke="var(--accent)" stroke-width="2.6"/>
+      <path d="M15.3 3.6c3.8-.1 6.6 2.8 6.4 6.6-.2 3.6-3 6-6.6 5.9-3.6-.1-6.2-2.9-6-6.4.2-3.6 2.6-6 6.2-6.1z" fill="#fffaf0" stroke-width="2"/>
+      <g class="yeux" fill="#2e1a33" stroke="none"><circle cx="17.6" cy="9.4" r="1.15"/><circle cx="13.9" cy="9.4" r="1.15"/></g>
+      <path d="M15 12.7c1.1.8 2.3.8 3.3-.1" stroke-width="1.3"/>
+    </g>
+  </svg>
+</div></div>
+
+<style>
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:min(520px,92vw);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.vu{opacity:1}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main id="scroll"><div class="col" id="chat">
+  <div class="empty" id="empty"><b data-i="hello">Salut !</b><span data-i="helloSub"></span></div>
+</div></main>
+
+<style>
+footer{border-top:2px solid var(--line);background:var(--card);padding:12px max(4vw,16px) max(12px,env(safe-area-inset-bottom))}
+.box{max-width:780px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;resize:none;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:52px;max-height:40vh}
+#send{background:var(--accent);color:#2e1a33;border:0;border-radius:16px;min-height:52px;padding:0 20px;font-weight:800}
+#send:disabled{opacity:.5;cursor:default}
+.hint{max-width:780px;margin:6px auto 0;font-size:13px;color:var(--soft)}
+kbd{font-family:inherit;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+</style>
+<footer>
+  <form class="box" id="form">
+    <textarea id="input" rows="2" placeholder="Écris à Enter…" aria-label="Message"></textarea>
+    <button id="send" type="submit" data-i="send">Envoyer</button>
+  </form>
+  <div class="hint" id="hint"></div>
+</footer>
+
+<script>
+{
+const T = {"fr": {"wTitle": "Bienvenue !", "wText": "Choisis la langue de {nom}. Tu pourras la changer à tout moment dans les Réglages.", "wGo": "C'est parti", "btnInstall": "Installer l'app", "btnOpenApp": "Ouvrir l'app", "btnAbout": "À propos", "btnSettings": "Réglages", "btnNew": "Nouvelle discussion", "powered": "Propulsé par Claude", "descDef": "Ton petit agent", "lgLang": "Langue", "langAuto": "Automatique", "lgKey": "Touche Entrée", "keyNl": "Entrée = saut de ligne", "keySend": "Entrée = envoyer", "lgColor": "Couleur", "cAuto": "D'après l'image", "cAbricot": "Abricot", "cMenthe": "Menthe", "cLavande": "Lavande", "cCerise": "Cerise", "lgSize": "Taille du texte", "sS": "Petite", "sM": "Normale", "sL": "Grande", "lgId": "Identité", "lName": "Nom", "lDesc": "Description (suivie de « , propulsé par Claude »)", "lgPerso": "Personnalité", "lPrompt": "Le prompt de personnalité (modifiable) :", "phPrompt": "Décris comment ton agent doit parler…", "persoNote": "Il s'applique au prochain message. Bouton « Nouvelle discussion » pour repartir de zéro.", "lgBg": "Fond d'écran", "noImg": "Aucune image", "chooseImg": "Choisir une image…", "remove": "Retirer", "dim": "Atténuation", "close": "Fermer", "loading": "Chargement…", "imgSaved": "Image enregistrée.", "imgNotKept": "Image affichée, mais elle ne sera pas gardée à la prochaine ouverture.", "imgBad": "Ce fichier n'a pas pu être lu comme une image.", "hello": "Salut, moi c'est {nom} !", "helloSub": "Écris ton message tranquillement. Les touches, la langue et l'apparence se changent dans \u003cstrong>Réglages\u003c/strong>.", "newTitle": "Nouvelle discussion !", "newSub": "De quoi on parle ?", "ph": "Écris à {nom}…", "send": "Envoyer", "kEnter": "Entrée", "kShift": "Maj", "nl": "saut de ligne", "sendLow": "envoyer", "unreach": "Claude n'est pas joignable depuis cette vue.", "noSample": "Je n'arrive pas encore à joindre Claude ici. Ouvre la page depuis claude.ai ou l'app Claude, puis réessaie.", "eRate": "Doucement ! Trop de messages d'un coup, réessaie dans un instant.", "eGrant": "L'accès à Claude n'a pas été autorisé pour cette page.", "eAbort": "Réponse interrompue.", "eOther": "Oups, une erreur est survenue. Réessaie.", "docTitle": "{nom}", "aboutTitle": "À propos de {nom}", "replyLang": "français", "aboutBody": "\u003cp>\u003cstrong>{nom}\u003c/strong> est un petit agent de discussion propulsé par Claude. Il passe par ton compte Claude : pas de clé API, rien à installer, et il se met à jour tout seul à chaque nouvelle version.\u003c/p>\u003ch3>Ce qu'il fait\u003c/h3>\u003cul>\u003cli>\u003cstrong>Écrire confortablement\u003c/strong> : Entrée fait un saut de ligne et Maj+Entrée envoie (ou l'inverse, au choix).\u003c/li>\u003cli>\u003cstrong>Changer de personnalité\u003c/strong> : sympa, pirate, prof patient, poète… ou ton propre prompt.\u003c/li>\u003cli>\u003cstrong>Se personnaliser\u003c/strong> : nom, couleur, taille du texte, fond d'écran et langue. Le thème clair ou sombre s'adapte tout seul à l'image.\u003c/li>\u003cli>\u003cstrong>Devenir une app\u003c/strong> : depuis l'app Claude Bureau, le bouton « Installer l'app » lui donne sa propre fenêtre.\u003c/li>\u003cli>\u003cstrong>Un petit compagnon\u003c/strong> : un bonhomme se balade, suit ta souris et escalade les bulles de conversation. Clique dessus pour le faire sauter.\u003c/li>\u003cli>\u003cstrong>Exporter\u003c/strong> : enregistre la discussion en fichier Markdown (.md), à ajouter à un projet ou à une conversation Claude.\u003c/li>\u003c/ul>\u003ch3>Bon à savoir\u003c/h3>\u003cul>\u003cli>Les réglages, l'image et l'historique restent dans ce navigateur ou cette app, sur cet appareil.\u003c/li>\u003cli>L'agent se souvient de la discussion en cours (les 40 derniers messages). « Nouvelle discussion » efface tout et repart de zéro.\u003c/li>\u003cli>Au premier message, Claude demande l'autorisation d'être utilisé par cette page.\u003c/li>\u003c/ul>", "persos": [["Sympa", "Sympathique, chaleureux et un brin taquin. Tu tutoies l'utilisateur et réponds de façon claire et concise."], ["Pirate", "Un vieux pirate bourru mais au grand cœur : tu parles comme un loup de mer (« Moussaillon ! », « Mille sabords ! »), avec des métaphores marines, sans jamais sacrifier l'exactitude de tes réponses."], ["Prof patient", "Un professeur bienveillant et patient : tu expliques pas à pas, avec des exemples simples, et tu vérifies que c'est compris en posant une petite question à la fin."], ["Poète", "Un poète romantique : tu réponds avec élégance, quelques images poétiques et parfois une rime, tout en restant utile et précis."], ["Ironique", "Pince-sans-rire et ironique, mais jamais méchant : tu glisses une petite remarque taquine, puis tu donnes une réponse vraiment utile."], ["Ultra concis", "Ultra concis : réponses les plus courtes possible, droit au but, sans formule de politesse."]], "lgBuddy": "Petit compagnon", "buddyOn": "Activé", "buddyOff": "Désactivé", "btnExport": "Exporter", "exTitle": "Discussion avec {nom}", "exOn": "Exportée le", "exYou": "Toi", "fileWord": "discussion", "exEmpty": "Rien à exporter pour l'instant.", "exSaved": "Fichier enregistré : tu peux l'ajouter à un projet ou à une conversation Claude.", "exCopied": "Téléchargement impossible ici : la discussion a été copiée, colle-la où tu veux.", "exFail": "Impossible d'exporter la discussion."}, "en": {"wTitle": "Welcome!", "wText": "Choose {nom}'s language. You can change it anytime in Settings.", "wGo": "Let's go", "btnInstall": "Install app", "btnOpenApp": "Open app", "btnAbout": "About", "btnSettings": "Settings", "btnNew": "New chat", "powered": "Powered by Claude", "descDef": "Your little agent", "lgLang": "Language", "langAuto": "Automatic", "lgKey": "Enter key", "keyNl": "Enter = new line", "keySend": "Enter = send", "lgColor": "Color", "cAuto": "From the image", "cAbricot": "Apricot", "cMenthe": "Mint", "cLavande": "Lavender", "cCerise": "Cherry", "lgSize": "Text size", "sS": "Small", "sM": "Normal", "sL": "Large", "lgId": "Identity", "lName": "Name", "lDesc": "Description (followed by “, powered by Claude”)", "lgPerso": "Personality", "lPrompt": "Personality prompt (editable):", "phPrompt": "Describe how your agent should talk…", "persoNote": "Applies from the next message. Use “New chat” to start over.", "lgBg": "Wallpaper", "noImg": "No image", "chooseImg": "Choose an image…", "remove": "Remove", "dim": "Dimming", "close": "Close", "loading": "Loading…", "imgSaved": "Image saved.", "imgNotKept": "Image shown, but it won't be kept next time.", "imgBad": "This file couldn't be read as an image.", "hello": "Hi, I'm {nom}!", "helloSub": "Take your time writing. Keys, language and look can be changed in \u003cstrong>Settings\u003c/strong>.", "newTitle": "New chat!", "newSub": "What shall we talk about?", "ph": "Write to {nom}…", "send": "Send", "kEnter": "Enter", "kShift": "Shift", "nl": "new line", "sendLow": "send", "unreach": "Claude can't be reached from this view.", "noSample": "I can't reach Claude here yet. Open the page from claude.ai or the Claude app, then try again.", "eRate": "Easy! Too many messages at once, try again in a moment.", "eGrant": "Access to Claude wasn't allowed for this page.", "eAbort": "Reply stopped.", "eOther": "Oops, something went wrong. Try again.", "docTitle": "{nom}", "aboutTitle": "About {nom}", "replyLang": "English", "aboutBody": "\u003cp>\u003cstrong>{nom}\u003c/strong> is a little chat agent powered by Claude. It uses your Claude account: no API key, nothing to install, and it updates itself with every new version.\u003c/p>\u003ch3>What it does\u003c/h3>\u003cul>\u003cli>\u003cstrong>Comfortable typing\u003c/strong>: Enter adds a new line and Shift+Enter sends (or the other way round, your choice).\u003c/li>\u003cli>\u003cstrong>Change personality\u003c/strong>: friendly, pirate, patient teacher, poet… or your own prompt.\u003c/li>\u003cli>\u003cstrong>Make it yours\u003c/strong>: name, color, text size, wallpaper and language. Light or dark mode adapts to the image on its own.\u003c/li>\u003cli>\u003cstrong>Become an app\u003c/strong>: from the Claude desktop app, the “Install app” button gives it its own window.\u003c/li>\u003cli>\u003cstrong>A little buddy\u003c/strong>: a tiny character walks around, follows your mouse and climbs the chat bubbles. Click it to make it jump.\u003c/li>\u003cli>\u003cstrong>Export\u003c/strong>: saves the chat as a Markdown file (.md) to add to a Claude project or conversation.\u003c/li>\u003c/ul>\u003ch3>Good to know\u003c/h3>\u003cul>\u003cli>Settings, image and history stay in this browser or app, on this device.\u003c/li>\u003cli>The agent remembers the current chat (last 40 messages). “New chat” clears everything and starts over.\u003c/li>\u003cli>On the first message, Claude asks for permission to be used by this page.\u003c/li>\u003c/ul>", "persos": [["Friendly", "Friendly, warm and a bit cheeky. You talk to the user casually and answer clearly and concisely."], ["Pirate", "A gruff old pirate with a heart of gold: you talk like a sea dog (“Ahoy, matey!”, “Shiver me timbers!”), with nautical metaphors, without ever sacrificing the accuracy of your answers."], ["Patient teacher", "A kind, patient teacher: you explain step by step, with simple examples, and check understanding with a little question at the end."], ["Poet", "A romantic poet: you answer elegantly, with a few poetic images and sometimes a rhyme, while staying useful and accurate."], ["Ironic", "Deadpan and ironic, but never mean: you slip in a little teasing remark, then give a genuinely useful answer."], ["Ultra concise", "Ultra concise: shortest possible answers, straight to the point, no pleasantries."]], "lgBuddy": "Little buddy", "buddyOn": "On", "buddyOff": "Off", "btnExport": "Export", "exTitle": "Chat with {nom}", "exOn": "Exported on", "exYou": "You", "fileWord": "chat", "exEmpty": "Nothing to export yet.", "exSaved": "File saved: you can add it to a Claude project or conversation.", "exCopied": "Download isn't available here: the chat was copied, paste it anywhere.", "exFail": "Couldn't export the chat."}, "es": {"wTitle": "¡Bienvenido!", "wText": "Elige el idioma de {nom}. Podrás cambiarlo cuando quieras en Ajustes.", "wGo": "¡Vamos!", "btnInstall": "Instalar la app", "btnOpenApp": "Abrir la app", "btnAbout": "Acerca de", "btnSettings": "Ajustes", "btnNew": "Nueva conversación", "powered": "Con la tecnología de Claude", "descDef": "Tu pequeño agente", "lgLang": "Idioma", "langAuto": "Automático", "lgKey": "Tecla Intro", "keyNl": "Intro = salto de línea", "keySend": "Intro = enviar", "lgColor": "Color", "cAuto": "Según la imagen", "cAbricot": "Albaricoque", "cMenthe": "Menta", "cLavande": "Lavanda", "cCerise": "Cereza", "lgSize": "Tamaño del texto", "sS": "Pequeño", "sM": "Normal", "sL": "Grande", "lgId": "Identidad", "lName": "Nombre", "lDesc": "Descripción (seguida de «, con la tecnología de Claude»)", "lgPerso": "Personalidad", "lPrompt": "Prompt de personalidad (editable):", "phPrompt": "Describe cómo debe hablar tu agente…", "persoNote": "Se aplica desde el siguiente mensaje. Pulsa «Nueva conversación» para empezar de cero.", "lgBg": "Fondo de pantalla", "noImg": "Sin imagen", "chooseImg": "Elegir una imagen…", "remove": "Quitar", "dim": "Atenuación", "close": "Cerrar", "loading": "Cargando…", "imgSaved": "Imagen guardada.", "imgNotKept": "Imagen mostrada, pero no se guardará para la próxima vez.", "imgBad": "Este archivo no se pudo leer como imagen.", "hello": "¡Hola, soy {nom}!", "helloSub": "Escribe con calma. Las teclas, el idioma y el aspecto se cambian en \u003cstrong>Ajustes\u003c/strong>.", "newTitle": "¡Nueva conversación!", "newSub": "¿De qué hablamos?", "ph": "Escribe a {nom}…", "send": "Enviar", "kEnter": "Intro", "kShift": "Mayús", "nl": "salto de línea", "sendLow": "enviar", "unreach": "No se puede contactar con Claude desde esta vista.", "noSample": "Todavía no puedo contactar con Claude aquí. Abre la página desde claude.ai o la app de Claude y vuelve a intentarlo.", "eRate": "¡Despacio! Demasiados mensajes a la vez, inténtalo en un momento.", "eGrant": "No se ha autorizado el acceso a Claude para esta página.", "eAbort": "Respuesta interrumpida.", "eOther": "Vaya, ha ocurrido un error. Inténtalo de nuevo.", "docTitle": "{nom}", "aboutTitle": "Acerca de {nom}", "replyLang": "español", "aboutBody": "\u003cp>\u003cstrong>{nom}\u003c/strong> es un pequeño agente de conversación con la tecnología de Claude. Usa tu cuenta de Claude: sin clave API, sin nada que instalar, y se actualiza solo con cada nueva versión.\u003c/p>\u003ch3>Qué hace\u003c/h3>\u003cul>\u003cli>\u003cstrong>Escribir cómodamente\u003c/strong>: Intro hace un salto de línea y Mayús+Intro envía (o al revés, como prefieras).\u003c/li>\u003cli>\u003cstrong>Cambiar de personalidad\u003c/strong>: simpático, pirata, profe paciente, poeta… o tu propio prompt.\u003c/li>\u003cli>\u003cstrong>Personalizarlo\u003c/strong>: nombre, color, tamaño del texto, fondo de pantalla e idioma. El modo claro u oscuro se adapta solo a la imagen.\u003c/li>\u003cli>\u003cstrong>Convertirlo en app\u003c/strong>: desde la app de escritorio de Claude, el botón «Instalar la app» le da su propia ventana.\u003c/li>\u003cli>\u003cstrong>Un pequeño compañero\u003c/strong>: un muñequito pasea, sigue tu ratón y escala las burbujas de conversación. Haz clic en él para que salte.\u003c/li>\u003cli>\u003cstrong>Exportar\u003c/strong>: guarda la conversación en un archivo Markdown (.md) para añadirlo a un proyecto o a una conversación de Claude.\u003c/li>\u003c/ul>\u003ch3>Conviene saber\u003c/h3>\u003cul>\u003cli>Los ajustes, la imagen y el historial se quedan en este navegador o app, en este dispositivo.\u003c/li>\u003cli>El agente recuerda la conversación en curso (los últimos 40 mensajes). «Nueva conversación» lo borra todo y empieza de cero.\u003c/li>\u003cli>Con el primer mensaje, Claude pide permiso para que esta página lo use.\u003c/li>\u003c/ul>", "persos": [["Simpático", "Simpático, cálido y algo bromista. Tuteas al usuario y respondes de forma clara y concisa."], ["Pirata", "Un viejo pirata gruñón pero de buen corazón: hablas como un lobo de mar («¡Grumete!», «¡Por todos los mares!»), con metáforas marinas, sin sacrificar nunca la exactitud de tus respuestas."], ["Profe paciente", "Un profesor amable y paciente: explicas paso a paso, con ejemplos sencillos, y compruebas que se ha entendido con una pequeña pregunta al final."], ["Poeta", "Un poeta romántico: respondes con elegancia, algunas imágenes poéticas y a veces una rima, sin dejar de ser útil y preciso."], ["Irónico", "Socarrón e irónico, pero nunca malo: sueltas un pequeño comentario burlón y luego das una respuesta realmente útil."], ["Ultra conciso", "Ultra conciso: respuestas lo más cortas posible, directo al grano, sin cortesías."]], "lgBuddy": "Pequeño compañero", "buddyOn": "Activado", "buddyOff": "Desactivado", "btnExport": "Exportar", "exTitle": "Conversación con {nom}", "exOn": "Exportada el", "exYou": "Tú", "fileWord": "conversacion", "exEmpty": "Nada que exportar por ahora.", "exSaved": "Archivo guardado: puedes añadirlo a un proyecto o a una conversación de Claude.", "exCopied": "No se puede descargar aquí: la conversación se ha copiado, pégala donde quieras.", "exFail": "No se pudo exportar la conversación."}, "de": {"wTitle": "Willkommen!", "wText": "Wähle die Sprache von {nom}. Du kannst sie jederzeit in den Einstellungen ändern.", "wGo": "Los geht's", "btnInstall": "App installieren", "btnOpenApp": "App öffnen", "btnAbout": "Über", "btnSettings": "Einstellungen", "btnNew": "Neuer Chat", "powered": "Unterstützt von Claude", "descDef": "Dein kleiner Agent", "lgLang": "Sprache", "langAuto": "Automatisch", "lgKey": "Eingabetaste", "keyNl": "Eingabe = neue Zeile", "keySend": "Eingabe = senden", "lgColor": "Farbe", "cAuto": "Aus dem Bild", "cAbricot": "Aprikose", "cMenthe": "Minze", "cLavande": "Lavendel", "cCerise": "Kirsche", "lgSize": "Textgröße", "sS": "Klein", "sM": "Normal", "sL": "Groß", "lgId": "Identität", "lName": "Name", "lDesc": "Beschreibung (gefolgt von „, unterstützt von Claude“)", "lgPerso": "Persönlichkeit", "lPrompt": "Persönlichkeits-Prompt (bearbeitbar):", "phPrompt": "Beschreibe, wie dein Agent sprechen soll…", "persoNote": "Gilt ab der nächsten Nachricht. „Neuer Chat“ fängt von vorne an.", "lgBg": "Hintergrundbild", "noImg": "Kein Bild", "chooseImg": "Bild auswählen…", "remove": "Entfernen", "dim": "Abdunkeln", "close": "Schließen", "loading": "Wird geladen…", "imgSaved": "Bild gespeichert.", "imgNotKept": "Bild angezeigt, wird aber beim nächsten Mal nicht behalten.", "imgBad": "Diese Datei konnte nicht als Bild gelesen werden.", "hello": "Hallo, ich bin {nom}!", "helloSub": "Schreib in Ruhe. Tasten, Sprache und Aussehen änderst du in den \u003cstrong>Einstellungen\u003c/strong>.", "newTitle": "Neuer Chat!", "newSub": "Worüber reden wir?", "ph": "Schreib {nom}…", "send": "Senden", "kEnter": "Eingabe", "kShift": "Umschalt", "nl": "neue Zeile", "sendLow": "senden", "unreach": "Claude ist in dieser Ansicht nicht erreichbar.", "noSample": "Ich erreiche Claude hier noch nicht. Öffne die Seite über claude.ai oder die Claude-App und versuche es erneut.", "eRate": "Langsam! Zu viele Nachrichten auf einmal, versuch es gleich nochmal.", "eGrant": "Der Zugriff auf Claude wurde für diese Seite nicht erlaubt.", "eAbort": "Antwort abgebrochen.", "eOther": "Hoppla, ein Fehler ist aufgetreten. Versuch es nochmal.", "docTitle": "{nom}", "aboutTitle": "Über {nom}", "replyLang": "Deutsch", "aboutBody": "\u003cp>\u003cstrong>{nom}\u003c/strong> ist ein kleiner Chat-Agent, unterstützt von Claude. Er nutzt dein Claude-Konto: kein API-Schlüssel, nichts zu installieren, und er aktualisiert sich mit jeder neuen Version von selbst.\u003c/p>\u003ch3>Was er kann\u003c/h3>\u003cul>\u003cli>\u003cstrong>Bequem schreiben\u003c/strong>: Eingabe macht eine neue Zeile, Umschalt+Eingabe sendet (oder umgekehrt, wie du willst).\u003c/li>\u003cli>\u003cstrong>Persönlichkeit wechseln\u003c/strong>: freundlich, Pirat, geduldiger Lehrer, Dichter… oder dein eigener Prompt.\u003c/li>\u003cli>\u003cstrong>Anpassen\u003c/strong>: Name, Farbe, Textgröße, Hintergrundbild und Sprache. Heller oder dunkler Modus passt sich von selbst an das Bild an.\u003c/li>\u003cli>\u003cstrong>Zur App werden\u003c/strong>: In der Claude-Desktop-App gibt ihm der Button „App installieren“ ein eigenes Fenster.\u003c/li>\u003cli>\u003cstrong>Ein kleiner Begleiter\u003c/strong>: Ein Männchen spaziert herum, folgt deiner Maus und klettert auf die Chatblasen. Klick ihn an, damit er springt.\u003c/li>\u003cli>\u003cstrong>Exportieren\u003c/strong>: speichert den Chat als Markdown-Datei (.md), um sie einem Claude-Projekt oder -Chat hinzuzufügen.\u003c/li>\u003c/ul>\u003ch3>Gut zu wissen\u003c/h3>\u003cul>\u003cli>Einstellungen, Bild und Verlauf bleiben in diesem Browser oder dieser App, auf diesem Gerät.\u003c/li>\u003cli>Der Agent merkt sich den aktuellen Chat (die letzten 40 Nachrichten). „Neuer Chat“ löscht alles und fängt von vorne an.\u003c/li>\u003cli>Bei der ersten Nachricht fragt Claude um Erlaubnis, von dieser Seite genutzt zu werden.\u003c/li>\u003c/ul>", "persos": [["Freundlich", "Freundlich, herzlich und ein bisschen frech. Du duzt den Nutzer und antwortest klar und knapp."], ["Pirat", "Ein knurriger alter Pirat mit goldenem Herzen: Du sprichst wie ein Seebär („Ahoi, Landratte!“, „Klar zum Entern!“), mit Seefahrtsbildern, ohne je die Genauigkeit deiner Antworten zu opfern."], ["Geduldiger Lehrer", "Ein freundlicher, geduldiger Lehrer: Du erklärst Schritt für Schritt mit einfachen Beispielen und prüfst mit einer kleinen Frage am Ende, ob alles verstanden wurde."], ["Dichter", "Ein romantischer Dichter: Du antwortest elegant, mit ein paar poetischen Bildern und manchmal einem Reim, bleibst aber nützlich und genau."], ["Ironisch", "Trocken und ironisch, aber nie gemein: Du streust eine kleine neckische Bemerkung ein und gibst dann eine wirklich nützliche Antwort."], ["Ultrakurz", "Ultrakurz: möglichst kurze Antworten, direkt auf den Punkt, ohne Höflichkeitsfloskeln."]], "lgBuddy": "Kleiner Begleiter", "buddyOn": "An", "buddyOff": "Aus", "btnExport": "Exportieren", "exTitle": "Chat mit {nom}", "exOn": "Exportiert am", "exYou": "Du", "fileWord": "chat", "exEmpty": "Noch nichts zu exportieren.", "exSaved": "Datei gespeichert: Du kannst sie einem Claude-Projekt oder -Chat hinzufügen.", "exCopied": "Download hier nicht möglich: Der Chat wurde kopiert, füge ihn überall ein.", "exFail": "Chat konnte nicht exportiert werden."}};
+const LANGUES = Object.keys(T);
+const BASE = (nom, langue) => "Tu es " + nom + ", un petit agent propulsé par Claude. " + (langue ? "Tu réponds toujours en " + langue + "." : "Tu réponds dans la langue de l'utilisateur.") + " Tu peux utiliser du Markdown simple (gras, listes, blocs de code).\n\nTa personnalité : ";
+const $ = id => document.getElementById(id);
+const chat = $('chat'), input = $('input'), send = $('send'), scroll = $('scroll');
+let historique = [], sample = null, enCours = null;
+
+try { historique = JSON.parse(localStorage.getItem('plume-histo') || '[]'); } catch { historique = []; }
+const sauver = () => { try { localStorage.setItem('plume-histo', JSON.stringify(historique.slice(-60))); } catch {} };
+
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function md(t) {
+  const blocs = [];
+  t = t.replace(/```[\w-]*\n?([\s\S]*?)(```|$)/g, (_, c) => { blocs.push('<pre><code>' + esc(c) + '</code></pre>'); return '\u0000' + (blocs.length - 1) + '\u0000'; });
+  return esc(t).split(/\n{2,}/).map(p => {
+    if (/^\u0000\d+\u0000$/.test(p.trim())) return p.trim();
+    p = p.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    return '<p>' + p + '</p>';
+  }).join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocs[i]);
+}
+
+function bulle(role, texte) {
+  $('empty')?.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'me' : 'bot');
+  if (role === 'user') d.textContent = texte; else d.innerHTML = md(texte);
+  chat.appendChild(d);
+  scroll.scrollTop = scroll.scrollHeight;
+  return d;
+}
+historique.forEach(m => bulle(m.role, m.content));
+
+function taille() { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; }
+input.addEventListener('input', taille);
+
+// Réglages de l'interface (gardés dans ce navigateur)
+const DEFAUT = { langue: 'auto', touche: 'inverse', couleur: 'auto', taille: '16px', voile: '40', perso: '', bonhomme: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', nom: 'Enter', desc: '' };
+let reg = { ...DEFAUT };
+try { reg = { ...DEFAUT, ...JSON.parse(localStorage.getItem('plume-reglages') || '{}') }; } catch {}
+if (reg.couleur === '#ff8a3d') reg.couleur = 'auto'; // ancien réglage par défaut
+// Langue : choisie, ou celle du navigateur (anglais si non prise en charge)
+const L = () => reg.langue !== 'auto' ? reg.langue : (LANGUES.find(l => (navigator.language || '').toLowerCase().startsWith(l)) || 'en');
+const t = k => T[L()][k] ?? T.fr[k];
+const indexPerso = txt => { for (const l of LANGUES) { const i = T[l].persos.findIndex(p => p[1] === txt); if (i >= 0) return i; } return -1; };
+const estDescDefaut = d => !d.trim() || LANGUES.some(l => T[l].descDef === d.trim());
+if (!reg.perso.trim()) reg.perso = t('persos')[0][1];
+const themeHote = document.documentElement.getAttribute('data-theme');
+let ambiance = null; // { theme, accent } calculés d'après l'image de fond
+function appliquer() {
+  const r = document.documentElement;
+  // Thème : d'après l'image si elle existe, sinon celui de Claude / Windows
+  if (ambiance) r.setAttribute('data-theme', ambiance.theme);
+  else if (themeHote) r.setAttribute('data-theme', themeHote); else r.removeAttribute('data-theme');
+  r.style.setProperty('--accent', reg.couleur === 'auto' ? (ambiance?.accent || '#ff8a3d') : reg.couleur);
+  r.style.setProperty('--fs', reg.taille);
+  r.dataset.bonhomme = reg.bonhomme;
+  r.style.setProperty('--voile', reg.voile + '%'); $('voile').value = reg.voile;
+  const K = '<kbd>' + t('kEnter') + '</kbd>', MK = '<kbd>' + t('kShift') + '</kbd>+<kbd>' + t('kEnter') + '</kbd>';
+  if (sampleOk !== false) $('hint').innerHTML = reg.touche === 'inverse' ? K + ' ' + t('nl') + ' · ' + MK + ' ' + t('sendLow') : K + ' ' + t('sendLow') + ' · ' + MK + ' ' + t('nl');
+  for (const [k, v] of Object.entries(reg)) { const el = document.querySelector(`input[name="${k}"][value="${v}"]`); if (el) el.checked = true; }
+}
+let sampleOk = null;
+appliquer();
+const sauverReg = () => { try { localStorage.setItem('plume-reglages', JSON.stringify(reg)); } catch {} };
+$('formReglages').addEventListener('change', e => {
+  if (!e.target.name) return;
+  reg[e.target.name] = e.target.value;
+  if (e.target.name === 'langue') {
+    const i = indexPerso(reg.perso); if (i >= 0) reg.perso = t('persos')[i][1];  // traduit le préréglage choisi
+    majTextes(); majPerso();
+  }
+  appliquer(); sauverReg();
+});
+// Personnalité : boutons de préréglage + prompt libre
+function majPerso() {
+  const P = t('persos');
+  $('persos').innerHTML = P.map(([n], i) => `<button type="button" class="btn2" data-p="${i}">${esc(n)}</button>`).join('');
+  $('persoTexte').value = reg.perso;
+  for (const b of $('persos').children) b.style.borderColor = P[b.dataset.p][1] === reg.perso ? 'var(--accent)' : '';
+}
+$('persos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; reg.perso = t('persos')[b.dataset.p][1]; majPerso(); sauverReg(); });
+$('persoTexte').addEventListener('input', e => { reg.perso = e.target.value; for (const b of $('persos').children) b.style.borderColor = t('persos')[b.dataset.p][1] === reg.perso ? 'var(--accent)' : ''; sauverReg(); });
+majPerso();
+// Identité : nom et description
+const nomAgent = () => reg.nom.trim() || DEFAUT.nom;
+// Textes de l'interface dans la langue choisie ({nom} = nom de l'agent, échappé)
+function majTextes() {
+  const nom = esc(nomAgent());
+  document.documentElement.lang = L();
+  document.querySelectorAll('[data-i]').forEach(el => { const v = t(el.dataset.i); if (typeof v === 'string') el.innerHTML = v.replaceAll('{nom}', nom); });
+  $('persoTexte').placeholder = t('phPrompt');
+  if (!urlFond) $('apercu').textContent = t('noImg');
+  if (installEtat === 'installed') $('install').textContent = t('btnOpenApp');
+  majIdentite();
+}
+function majIdentite() {
+  const nom = nomAgent();
+  $('nomAff').textContent = nom;
+  input.placeholder = t('ph').replace('{nom}', nom);
+  document.title = t('docTitle').replace('{nom}', nom);
+  document.querySelectorAll('[data-i="hello"],[data-i="aboutTitle"],[data-i="aboutBody"]').forEach(el => el.innerHTML = t(el.dataset.i).replaceAll('{nom}', esc(nom)));
+}
+$('nomIn').value = reg.nom;
+$('nomIn').addEventListener('input', e => { reg.nom = e.target.value; majIdentite(); sauverReg(); });
+let urlFond = null, installEtat = null;
+majTextes();
+const fermerReg = () => { $('reglages').classList.remove('ouvert'); $('ouvrirReglages').focus(); };
+$('ouvrirReglages').addEventListener('click', () => { $('reglages').classList.add('ouvert'); document.querySelector('#formReglages input:checked')?.focus(); });
+$('formReglages').addEventListener('submit', e => { e.preventDefault(); fermerReg(); });
+$('reglages').addEventListener('click', e => { if (e.target.id === 'reglages') fermerReg(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('reglages').classList.contains('ouvert')) fermerReg(); if ($('apropos').classList.contains('ouvert')) fermerApropos(); });
+const fermerApropos = () => { $('apropos').classList.remove('ouvert'); $('ouvrirApropos').focus(); };
+$('ouvrirApropos').addEventListener('click', () => { $('apropos').classList.add('ouvert'); $('titreApropos').focus(); });
+$('fermerApropos').addEventListener('click', fermerApropos);
+$('apropos').addEventListener('click', e => { if (e.target.id === 'apropos') fermerApropos(); });
+
+// Premier lancement : demander la langue (langue détectée déjà cochée)
+let dejaVu = true;
+try { dejaVu = localStorage.getItem('plume-bienvenue') === '1'; } catch {}
+if (!dejaVu) {
+  const detectee = L();
+  document.querySelector(`input[name="langueAcc"][value="${detectee}"]`).checked = true;
+  $('bienvenue').classList.add('ouvert');
+  $('languesAcc').addEventListener('change', e => {
+    reg.langue = e.target.value;
+    const i = indexPerso(reg.perso); if (i >= 0) reg.perso = t('persos')[i][1];
+    majTextes(); majPerso(); appliquer();
+  });
+  $('goBienvenue').addEventListener('click', () => {
+    reg.langue = document.querySelector('input[name="langueAcc"]:checked').value;
+    sauverReg(); appliquer();
+    try { localStorage.setItem('plume-bienvenue', '1'); } catch {}
+    $('bienvenue').classList.remove('ouvert'); input.focus();
+  });
+  $('goBienvenue').focus();
+}
+
+// Fond d'écran : image réduite puis gardée dans ce navigateur (IndexedDB)
+function base() {
+  return new Promise((ok, ko) => { const q = indexedDB.open('plume', 1); q.onupgradeneeded = () => q.result.createObjectStore('fichiers'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
+}
+async function stocker(cle, val) {
+  const db = await base();
+  await new Promise((ok, ko) => { const t = db.transaction('fichiers', 'readwrite'); val ? t.objectStore('fichiers').put(val, cle) : t.objectStore('fichiers').delete(cle); t.oncomplete = ok; t.onerror = () => ko(t.error); });
+}
+async function lire(cle) {
+  const db = await base();
+  return new Promise((ok, ko) => { const q = db.transaction('fichiers').objectStore('fichiers').get(cle); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
+}
+// Lit l'image en petit : luminosité moyenne -> clair/sombre ; teinte vive dominante -> couleur
+async function analyser(blob) {
+  const img = await createImageBitmap(blob), N = 48;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N).data;
+  let lum = 0; const teintes = new Array(36).fill(0);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, v = d[i + 1] / 255, b = d[i + 2] / 255;
+    lum += 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    const max = Math.max(r, v, b), min = Math.min(r, v, b), l = (max + min) / 2, delta = max - min;
+    const sat = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+    if (sat < 0.35 || l < 0.2 || l > 0.85) continue;
+    let h = max === r ? ((v - b) / delta) % 6 : max === v ? (b - r) / delta + 2 : (r - v) / delta + 4;
+    h = (h * 60 + 360) % 360;
+    teintes[Math.floor(h / 10)] += sat;
+  }
+  lum /= N * N;
+  const meilleur = teintes.indexOf(Math.max(...teintes));
+  return { theme: lum < 0.45 ? 'dark' : 'light', accent: teintes[meilleur] > 2 ? `hsl(${meilleur * 10 + 5} 80% 62%)` : null };
+}
+async function afficherFond(blob) {
+  try { ambiance = blob ? await analyser(blob) : null; } catch { ambiance = null; }
+  appliquer();
+  if (urlFond) URL.revokeObjectURL(urlFond);
+  urlFond = blob ? URL.createObjectURL(blob) : null;
+  const r = document.documentElement;
+  if (urlFond) r.style.setProperty('--fond', `url("${urlFond}")`); else r.style.removeProperty('--fond');
+  $('apercu').textContent = urlFond ? '' : t('noImg');
+}
+async function reduire(fichier) {
+  const img = await createImageBitmap(fichier);
+  const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+}
+$('fichierFond').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('fondMsg').textContent = t('loading');
+  try {
+    const blob = await reduire(f);
+    afficherFond(blob);
+    try { await stocker('fond', blob); $('fondMsg').textContent = t('imgSaved'); }
+    catch { $('fondMsg').textContent = t('imgNotKept'); }
+  } catch { $('fondMsg').textContent = t('imgBad'); }
+});
+$('retirerFond').addEventListener('click', async () => {
+  afficherFond(null); $('fondMsg').textContent = '';
+  try { await stocker('fond', null); } catch {}
+});
+lire('fond').then(b => { if (b) afficherFond(b); }).catch(() => {});
+
+// Touche Entrée selon le réglage choisi
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+  const envoi = reg.touche === 'inverse' ? e.shiftKey : !e.shiftKey;
+  if (envoi) { e.preventDefault(); envoyer(); }
+  // sinon : saut de ligne natif
+});
+$('form').addEventListener('submit', e => { e.preventDefault(); envoyer(); });
+
+async function envoyer() {
+  const texte = input.value.trim();
+  if (!texte || enCours) return;
+  if (!sample) { bulle('assistant', t('noSample')).classList.add('err'); return; }
+  input.value = ''; taille();
+  historique.push({ role: 'user', content: texte }); sauver();
+  bulle('user', texte);
+  const d = bulle('assistant', '…');
+  send.disabled = true;
+  enCours = new AbortController();
+  const msgs = historique.slice(-40).map((m, i, a) => ({ role: m.role, content: m.content }));
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  msgs[0] = { role: 'user', content: BASE(nomAgent(), reg.langue === 'auto' ? '' : t('replyLang')) + (reg.perso.trim() || t('persos')[0][1]) + "\n\n---\n\n" + msgs[0].content };
+  try {
+    const r = await sample(msgs, { cache: false, signal: enCours.signal, onText: ({ text }) => { d.innerHTML = md(text); scroll.scrollTop = scroll.scrollHeight; } });
+    d.innerHTML = md(r.text);
+    historique.push({ role: 'assistant', content: r.text }); sauver();
+  } catch (err) {
+    historique.pop(); sauver();
+    d.classList.add('err');
+    d.textContent = t(err?.code === 'rate_limited' ? 'eRate' : err?.code === 'not_granted' ? 'eGrant' : err?.name === 'AbortError' ? 'eAbort' : 'eOther');
+  } finally { send.disabled = false; enCours = null; input.focus(); }
+}
+
+$('reset').addEventListener('click', () => {
+  enCours?.abort(); historique = []; sauver();
+  chat.innerHTML = '<div class="empty" id="empty"><b data-i="newTitle"></b><span data-i="newSub"></span></div>';
+  majTextes();
+  input.focus();
+});
+
+window.claude?.use?.('sample').then(s => { sample = s; sampleOk = !!s; if (!s) $('hint').textContent = t('unreach'); }).catch(() => {});
+window.claude?.use?.('desktop').then(async dk => {
+  if (!dk?.install) return;
+  const st = installEtat = await dk.install.state();
+  const b = $('install');
+  if (st === 'available') { b.style.display = 'inline-block'; b.onclick = () => dk.install.request(); }
+  else if (st === 'installed' && dk.install.open) { b.textContent = t('btnOpenApp'); b.style.display = 'inline-block'; b.onclick = () => dk.install.open(); }
+}).catch(() => {});
+// Petit compagnon : marche vers la souris, escalade les bulles, tombe des bords
+{
+  const el = $('bonhomme'), W = 36, H = 48;
+  const b = { x: 0, y: 0, vy: 0, etat: 'chute', plat: null, mur: null, cote: 'l', anim: '' };
+  let souris = null, dernier = 0, flaner = { x: null, t: 0 }, init = false;
+  document.addEventListener('mousemove', e => { souris = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  document.addEventListener('mouseleave', () => { souris = null; });
+  scroll.addEventListener('touchstart', e => { const t0 = e.touches[0]; souris = { x: t0.clientX, y: t0.clientY, t: performance.now() }; }, { passive: true });
+  el.addEventListener('click', () => { if (b.etat === 'marche' || b.etat === 'repos') { b.vy = -430; b.etat = 'chute'; b.plat = null; } });
+
+  function plateformes(M) {
+    const sol = { el: 'sol', l: M.left + 16, r: M.right - 16, top: M.bottom - 2, bottom: M.bottom };
+    const bulles = [];
+    for (const m of chat.querySelectorAll('.msg')) {
+      const q = m.getBoundingClientRect();
+      if (q.top > M.top + 2 && q.top < M.bottom - 8) bulles.push({ el: m, l: q.left + 6, r: q.right - 6, top: q.top, bottom: Math.min(q.bottom, M.bottom) });
+    }
+    return { sol, bulles, toutes: [...bulles, sol] };
+  }
+  function cible(P, M) {
+    if (!souris || performance.now() - souris.t > 6000) return null;
+    const { x, y } = souris;
+    if (x < M.left || x > M.right || y < M.top || y > M.bottom) return null;
+    for (const p of P.bulles) if (x >= p.l - 12 && x <= p.r + 12 && y >= p.top - 60 && y <= p.bottom) return { p, x };
+    return { p: P.sol, x };
+  }
+  function poser(anim, dir) {
+    if (dir) el.classList.toggle('gauche', dir < 0);
+    if (anim !== b.anim) { el.classList.remove('marche', 'grimpe', 'chute'); if (anim) el.classList.add(anim); b.anim = anim; }
+  }
+  function boucle(t) {
+    requestAnimationFrame(boucle);
+    const dt = Math.min(0.05, (t - (dernier || t)) / 1000); dernier = t;
+    if (reg.bonhomme === 'off' || !dt && init) return;
+    const M = scroll.getBoundingClientRect();
+    if (M.height < H * 2) return;
+    const P = plateformes(M);
+    if (!init) { b.x = M.left + 60; b.y = P.sol.top; b.plat = 'sol'; b.etat = 'repos'; init = true; }
+    const actuelle = () => P.toutes.find(p => p.el === b.plat);
+    const cib = cible(P, M);
+    const VIT = 110;
+
+    if (b.etat === 'grimpe') {
+      const m = P.bulles.find(p => p.el === b.mur);
+      if (!m || (cib && cib.p !== m)) { b.etat = 'chute'; b.vy = 0; b.plat = null; }
+      else {
+        b.x = b.cote === 'l' ? m.l - 9 : m.r + 9;
+        b.y -= 120 * dt;
+        poser('grimpe', b.cote === 'l' ? 1 : -1);
+        if (b.y <= m.top) { b.y = m.top; b.plat = m.el; b.x = b.cote === 'l' ? m.l + 4 : m.r - 4; b.etat = 'marche'; }
+      }
+    }
+    if (b.etat === 'chute') {
+      b.vy += 1500 * dt;
+      const ny = b.y + b.vy * dt;
+      let sol = null;
+      if (b.vy > 0) for (const p of P.toutes) if (b.x >= p.l && b.x <= p.r && p.top >= b.y - 1 && p.top <= ny && (!sol || p.top < sol.top)) sol = p;
+      if (sol) { b.y = sol.top; b.plat = sol.el; b.vy = 0; b.etat = 'marche'; }
+      else { b.y = Math.min(ny, P.sol.top); if (b.y >= P.sol.top) { b.plat = 'sol'; b.vy = 0; b.etat = 'marche'; } }
+      if (b.etat === 'chute') poser('chute');
+    }
+    if (b.etat === 'marche' || b.etat === 'repos') {
+      const cp = actuelle();
+      if (!cp) { b.etat = 'chute'; b.vy = 0; b.plat = null; }
+      else {
+        b.y = cp.top;
+        let tx = null;
+        if (cib) {
+          const tp = cib.p;
+          if (tp === cp) tx = Math.max(cp.l, Math.min(cp.r, cib.x));
+          else if (tp.top < cp.top - 4) {
+            // monter : aller au pied du côté le plus proche de la bulle visée, puis grimper
+            const cotes = [{ c: 'l', x: tp.l - 9 }, { c: 'r', x: tp.r + 9 }].filter(o => o.x > P.sol.l && o.x < P.sol.r);
+            cotes.sort((a, z) => Math.abs(a.x - b.x) - Math.abs(z.x - b.x));
+            const o = cotes[0];
+            if (o) {
+              tx = o.x;
+              if (Math.abs(b.x - o.x) < 3 && o.x >= cp.l - 12 && o.x <= cp.r + 12) { b.etat = 'grimpe'; b.mur = tp.el; b.cote = o.c; b.x = o.x; }
+            }
+          } else {
+            // descendre : marcher vers la souris, ou vers le bord le plus proche si elle est juste en dessous
+            tx = cib.x;
+            if (tx >= cp.l && tx <= cp.r) tx = (tx - cp.l < cp.r - tx) ? cp.l - 10 : cp.r + 10;
+          }
+        } else {
+          // pas de souris : flâner de temps en temps
+          if (t > flaner.t) { flaner = { x: cp.l + Math.random() * (cp.r - cp.l), t: t + 3000 + Math.random() * 5000 }; }
+          tx = flaner.x == null ? null : Math.max(cp.l, Math.min(cp.r, flaner.x));
+        }
+        if (b.etat !== 'grimpe') {
+          if (tx != null && Math.abs(tx - b.x) > 3) {
+            const d = Math.sign(tx - b.x);
+            b.x += d * Math.min(VIT * dt, Math.abs(tx - b.x));
+            b.etat = 'marche'; poser('marche', d);
+          } else { b.etat = 'repos'; poser(''); }
+          if (b.x < cp.l - 3 || b.x > cp.r + 3) { b.etat = 'chute'; b.vy = 0; b.plat = null; }
+        }
+      }
+    }
+    b.x = Math.max(P.sol.l, Math.min(P.sol.r, b.x));
+    el.style.transform = `translate(${(b.x - W / 2).toFixed(1)}px,${(b.y - H + 1).toFixed(1)}px)`;
+  }
+  requestAnimationFrame(boucle);
+}
+// Export de la discussion en Markdown (pour l'ajouter à un projet ou une conversation Claude)
+{
+  let minuteur = 0;
+  const toast = msg => { const tt = $('toast'); tt.textContent = msg; tt.classList.add('vu'); clearTimeout(minuteur); minuteur = setTimeout(() => tt.classList.remove('vu'), 5000); };
+  let dl = null;
+  window.claude?.use?.('downloads').then(d => { dl = d; }).catch(() => {});
+  function markdown() {
+    const nom = nomAgent(), maintenant = new Date(), dp = L() === 'fr' ? ' :' : ':';
+    const lignes = ['# ' + t('exTitle').replace('{nom}', nom), '',
+      '_' + t('exOn') + ' ' + maintenant.toLocaleString(L()) + ' · ' + t('lgPerso') + dp + ' ' + reg.perso.trim().replace(/\s+/g, ' ') + '_', '', '---', ''];
+    for (const m of historique) lignes.push('**' + (m.role === 'user' ? t('exYou') : nom) + dp + '**', '', m.content.trim(), '', '---', '');
+    return lignes.join('\n');
+  }
+  function nomFichier() {
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    const nom = nomAgent().normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').trim() || 'Enter';
+    return `${nom} ${t('fileWord')} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}h${z(d.getMinutes())}.md`;
+  }
+  async function copier(texte) {
+    try { await navigator.clipboard.writeText(texte); toast(t('exCopied')); } catch { toast(t('exFail')); }
+  }
+  $('exporter').addEventListener('click', async () => {
+    if (!historique.length) { toast(t('exEmpty')); return; }
+    const texte = markdown();
+    if (!dl) { copier(texte); return; }
+    try { await dl.save({ filename: nomFichier(), data: texte }); toast(t('exSaved')); }
+    catch (err) {
+      if (err?.code === 'declined') return;
+      if (err?.code === 'rate_limited') { toast(t('eRate')); return; }
+      copier(texte);
+    }
+  });
+}
+if (dejaVu) input.focus();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+APP DE BUREAU CLAUDE (WINDOWS) : ENTREE = SAUT DE LIGNE, MAJ GAUCHE+ENTREE = ENVOYER
+====================================================================================
+
+1. Installez AutoHotkey v2 : https://www.autohotkey.com/download/ahk-v2.exe
+2. Win + R, tapez  shell:startup  puis copiez "Claude Entree.ahk" dans ce dossier.
+3. Double-cliquez sur le fichier copie : une icone "H" verte apparait pres de l'horloge.
+
+Desactiver : clic droit sur l'icone "H" > "Suspend Hotkeys" ou "Exit".
+Attention : ce script agit aussi sur la page Enter ouverte dans l'app Claude.
+Dans ce cas, reglez Enter sur "Entree = envoyer" (les deux inversions s'annulent).

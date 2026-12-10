@@ -1,0 +1,49 @@
+COPILOT (WORD, EXCEL, POWERPOINT, OUTLOOK) : INVERSER ENTREE ET MAJ+ENTREE
+==========================================================================
+
+Une fois en place, dans le volet Copilot uniquement :
+  - Entree        = saut de ligne
+  - Maj + Entree  = envoyer le message
+Ailleurs (document Word, cellules Excel...), la touche Entree ne change pas.
+
+Contenu de la cle :
+  - ahk-v2.exe                 (installeur AutoHotkey v2)
+  - Copilot Office Entree.ahk  (le script)
+
+
+1. INSTALLER AUTOHOTKEY
+   - Double-cliquez sur ahk-v2.exe.
+   - Acceptez la fenetre d'autorisation Windows ("Oui").
+   - Cliquez sur "Install", puis fermez la fenetre a la fin.
+   Remarque : sur un PC d'entreprise, il faut parfois des droits
+   administrateur ou l'accord du service informatique.
+
+2. COPIER LE SCRIPT SUR LE PC
+   - Appuyez sur Win + R, tapez :  shell:startup  puis Entree.
+   - Copiez "Copilot Office Entree.ahk" de la cle vers ce dossier.
+   Le script demarrera ainsi automatiquement avec Windows.
+   (Ne le lancez pas depuis la cle : il ne marcherait plus une fois
+   la cle retiree.)
+
+3. LANCER LE SCRIPT
+   - Double-cliquez sur le fichier copie dans le dossier de demarrage.
+   - Une icone "H" verte apparait pres de l'horloge : c'est actif.
+
+4. TESTER
+   - Ouvrez Word, puis le volet Copilot.
+   - Tapez du texte, appuyez sur Entree : un saut de ligne doit apparaitre.
+   - Maj + Entree : le message doit partir.
+
+
+DESACTIVER
+  - Temporairement : clic droit sur l'icone "H" > "Suspend Hotkeys"
+    (recliquer pour reactiver) ou "Exit" pour fermer le script.
+  - Definitivement : Win + R > shell:startup > supprimer le fichier.
+  - Tout retirer : Parametres Windows > Applications > desinstaller AutoHotkey.
+
+
+SI CA NE MARCHE PAS
+  - Verifiez que l'icone "H" est bien presente pres de l'horloge.
+  - Le nouvel Outlook n'est pas pris en charge (seulement Outlook classique).
+  - Clic droit sur l'icone "H" > "Window Spy", cliquez dans le volet Copilot,
+    notez la ligne "ClassNN" et transmettez-la pour corriger le script.
