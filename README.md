@@ -20,10 +20,23 @@ Chaque dossier de scripts contient un `LISEZMOI.txt` avec l'installation pas à 
 - Export de la discussion en Markdown, pour l'ajouter à un projet ou une conversation Claude
 - Installable comme app depuis l'app de bureau Claude
 
-**Utiliser Enter :** ouvrez la page publiée sur claude.ai : https://claude.ai/artifact/MdtqA4kNYgrrnruDJN3wHC
-(le lien fonctionne une fois la page partagée publiquement par son auteur). Chacun discute avec son propre compte Claude, et réglages comme historique restent sur son appareil.
+**Voir Enter :** https://claude.ai/artifact/MdtqA4kNYgrrnruDJN3wHC
+Ce lien public sert de vitrine : on peut essayer l'interface, mais l'agent ne répond pas aux visiteurs (Claude ne peut pas être interrogé depuis un lien public).
 
-> `enter/index.html` est le code source. Il utilise les fonctions des pages Claude (`claude.use("sample")`) : ouvert ailleurs que sur claude.ai (fichier local, GitHub Pages…), l'interface s'affiche mais ne peut pas joindre Claude. Pour en faire votre version, demandez à Claude de publier ce fichier comme artifact.
+### Avoir son propre Enter (2 minutes)
+
+Pour discuter vraiment avec Enter, publiez votre copie sur votre compte Claude :
+
+1. Téléchargez [`enter/index.html`](enter/index.html) (bouton **Download raw file** sur la page du fichier).
+2. Ouvrez une conversation sur [claude.ai](https://claude.ai), joignez le fichier et collez ce message :
+
+   > Publie ce fichier index.html tel quel comme artifact, sans modifier le code. C'est Enter, un agent de discussion du dépôt github.com/MadaBoiiii/Enter-Claude. Déclare les capacités sample, desktop et downloads pour que la page puisse interroger Claude, s'installer comme app et télécharger les exports.
+
+3. Ouvrez la page que Claude vous donne : au premier message, autorisez-la à utiliser Claude.
+
+Votre copie utilise votre compte Claude ; vos réglages et votre historique restent sur votre appareil. Pour une nouvelle version d'Enter, refaites la même chose avec le fichier à jour, en demandant à Claude de mettre à jour votre artifact existant.
+
+> `enter/index.html` utilise les fonctions des pages Claude (`claude.use("sample")`) : ouvert ailleurs que sur claude.ai (fichier local, GitHub Pages…), l'interface s'affiche mais ne peut pas joindre Claude.
 
 ## Limites connues
 
